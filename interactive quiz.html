@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Quiz Learning Tool</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f7f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 1rem;
+    margin: 0;
+  }
+  .quiz-container {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 2rem 2.5rem;
+  }
+  h2 {
+    margin-bottom: 1.5rem;
+    color: #1d3557;
+  }
+  .question {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .choices {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+  .choice {
+    background: #e9ecef;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  .choice:hover {
+    background: #a8dadc;
+  }
+  .choice.correct {
+    background: #06d6a0;
+    color: white;
+    font-weight: 700;
+  }
+  .choice.incorrect {
+    background: #ef476f;
+    color: white;
+    font-weight: 700;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    background: #1d3557;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  button:disabled {
+    background: #999;
+    cursor: not-allowed;
+  }
+  button:hover:not(:disabled) {
+    background: #457b9d;
+  }
+  .progress-bar-background {
+    background: #e9ecef;
+    height: 10px;
+    border-radius: 10px;
+    margin-bottom: 1.8rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #06d6a0;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .score {
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1d3557;
+  }
+</style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2>Quiz Time: Test Your Knowledge!</h2>
+    <div class="progress-bar-background">
+      <div id="progress-bar" class="progress-bar-fill"></div>
+    </div>
+    <div id="question" class="question">Question text</div>
+    <ul id="choices" class="choices"></ul>
+    <div class="buttons">
+      <button id="next-btn" disabled>Next</button>
+      <button id="restart-btn" style="display:none;">Restart</button>
+    </div>
+    <div id="score" class="score" style="display:none;"></div>
+  </div>
+
+<script>
+  const quizData = [
+    {
+      question: "Which language is used for web development?",
+      choices: ["Python", "HTML", "C++", "Java"],
+      answer: "HTML"
+    },
+    {
+      question: "What does CSS stand for?",
+      choices: ["Computer Style Sheets", "Creative Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets"],
+      answer: "Cascading Style Sheets"
+    },
+    {
+      question: "Which company developed JavaScript?",
+      choices: ["Microsoft", "Netscape", "Google", "IBM"],
+      answer: "Netscape"
+    },
+    {
+      question: "What symbol is used for comments in JavaScript?",
+      choices: ["//", "#", "<!-- -->", "/* */"],
+      answer: "//"
+    },
+    {
+      question: "What is the correct HTML element for inserting a line break?",
+      choices: ["<br>", "<lb>", "<break>", "<newline>"],
+      answer: "<br>"
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+  const questionEl = document.getElementById('question');
+  const choicesEl = document.getElementById('choices');
+  const nextBtn = document.getElementById('next-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const scoreEl = document.getElementById('score');
+  const progressBar = document.getElementById('progress-bar');
+
+  function loadQuestion() {
+    nextBtn.disabled = true;
+    const currentData = quizData[currentQuestionIndex];
+    questionEl.textContent = currentData.question;
+    choicesEl.innerHTML = '';
+
+    currentData.choices.forEach(choice => {
+      const li = document.createElement('li');
+      li.textContent = choice;
+      li.classList.add('choice');
+      li.addEventListener('click', () => selectAnswer(li, currentData.answer));
+      choicesEl.appendChild(li);
+    });
+    updateProgressBar();
+  }
+
+  function selectAnswer(selectedLi, correctAnswer) {
+    const choices = document.querySelectorAll('.choice');
+    choices.forEach(choice => choice.removeEventListener('click', () => {}));
+
+    if (selectedLi.textContent === correctAnswer) {
+      selectedLi.classList.add('correct');
+      score++;
+    } else {
+      selectedLi.classList.add('incorrect');
+      // Show correct answer
+      choices.forEach(choice => {
+        if (choice.textContent === correctAnswer) {
+          choice.classList.add('correct');
+        }
+      });
+    }
+    nextBtn.disabled = false;
+  }
+
+  function updateProgressBar() {
+    const percent = ((currentQuestionIndex) / quizData.length) * 100;
+    progressBar.style.width = percent + '%';
+  }
+
+  function showScore() {
+    questionEl.style.display = 'none';
+    choicesEl.style.display = 'none';
+    nextBtn.style.display = 'none';
+
+    scoreEl.style.display = 'block';
+    scoreEl.textContent = `You scored ${score} out of ${quizData.length}`;
+    restartBtn.style.display = 'inline-block';
+    progressBar.style.width = '100%';
+  }
+
+  nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= quizData.length) {
+      showScore();
+    } else {
+      loadQuestion();
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    currentQuestionIndex = 0;
+    score = 0;
+    questionEl.style.display = 'block';
+    choicesEl.style.display = 'block';
+    nextBtn.style.display = 'inline-block';
+    restartBtn.style.display = 'none';
+    scoreEl.style.display = 'none';
+    loadQuestion();
+  });
+
+  // Initialize first question
+  loadQuestion();
+</script>
+</body>
+</html>
